@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix - Nossa História</title>
+    <style>
+        :root {
+            --netflix-red: #e50914;
+            --bg-black: #141414;
+            --modal-bg: #181818;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--bg-black);
+            color: white; overflow-x: hidden;
+        }
+
+        /* TELA DE PERFIL */
+        #profile-screen {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; height: 100vh; background-color: #000;
+        }
+
+        .profile-gate h1 { font-size: 3rem; font-weight: 500; margin-bottom: 30px; text-align: center; }
+
+        .profile-list { display: flex; gap: 30px; list-style: none; padding: 0; }
+
+        .profile-card { cursor: pointer; text-align: center; transition: 0.3s; width: 150px; }
+
+        .profile-img {
+            width: 150px; height: 150px; border-radius: 4px;
+            background: #e50914 url('perfil.jpeg') no-repeat center/cover;
+            border: 3px solid transparent;
+        }
+
+        .profile-card:hover .profile-img { border-color: white; }
+        .profile-name { margin-top: 15px; color: grey; font-size: 1.2rem; }
+        .profile-card:hover .profile-name { color: white; }
+
+        /* TELA PRINCIPAL */
+        #main-content { display: none; }
+
+        .navbar {
+            padding: 20px 5%; background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, transparent 100%);
+            position: fixed; width: 100%; z-index: 100;
+            display: flex; justify-content: space-between; align-items: center; box-sizing: border-box;
+        }
+
+        .logo { color: var(--netflix-red); font-size: 28px; font-weight: bold; }
+
+        .btn-back {
+            color: white; background: rgba(255,255,255,0.1);
+            padding: 8px 15px; border-radius: 4px; cursor: pointer; border: none;
+        }
+
+        /* HERO / CRONÔMETRO CENTRALIZADO */
+        .hero {
+    height: 80vh; 
+    display: flex; 
+    align-items: center;
+    justify-content: center; 
+    text-align: center;
+    
+    /* AQUI ESTÁ A MUDANÇA: */
+    background: linear-gradient(to top, var(--bg-black) 10%, transparent 50%, var(--bg-black) 90%), 
+                url('foto4.jpeg') no-repeat center/cover;
+}
+
+        #timer { font-size: clamp(2rem, 5vw, 4rem); font-weight: bold; margin: 20px 0; color: white; }
+
+        /* SPOTIFY PLAYER FLUTUANTE */
+        .spotify-container {
+            position: fixed; bottom: 20px; left: 20px; z-index: 200;
+            width: 300px; height: 80px; opacity: 0.8; transition: 0.3s;
+        }
+        .spotify-container:hover { opacity: 1; }
+
+        /* GRID DE MÍDIA */
+        .row { padding: 0 5%; margin-bottom: 40px; }
+        .row-title { font-size: 1.5rem; margin-bottom: 15px; font-weight: bold; }
+
+        .media-grid {
+            display: flex; gap: 15px; overflow-x: auto; padding: 20px 0;
+            scrollbar-width: none;
+        }
+        .media-grid::-webkit-scrollbar { display: none; }
+
+        .movie-card {
+            min-width: 280px; height: 160px; background: #222;
+            border-radius: 4px; cursor: pointer; transition: transform 0.4s ease;
+            position: relative; overflow: hidden;
+        }
+        .movie-card:hover { transform: scale(1.08); z-index: 10; }
+        .movie-card img, .movie-card video { width: 100%; height: 100%; object-fit: cover; }
+
+        /* MODAL */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.92); z-index: 1000;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-content {
+            background: var(--modal-bg); max-width: 700px; width: 100%;
+            border-radius: 12px; position: relative; animation: fadeIn 0.4s;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .modal-media-container { width: 100%; height: 350px; background: #000; }
+        .modal-media-container img, .modal-media-container video { width: 100%; height: 100%; object-fit: contain; }
+        .modal-body { padding: 30px; }
+        .modal-title { font-size: 2rem; color: var(--netflix-red); margin: 0; }
+        .modal-desc { margin-top: 15px; line-height: 1.6; color: #ccc; font-size: 1.1rem; }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 35px; color: white; cursor: pointer; z-index: 1100; }
+    </style>
+</head>
+<body>
+
+    <div id="spotify-player" class="spotify-container" style="display: none;">
+        <iframe style="border-radius:12px" src="https://open.spotify.com/embed/track/18zXw7VA97aovBwbxSpPqH?utm_source=generator" width="100%" height="80" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+
+    <div id="profile-screen">
+        <div class="profile-gate">
+            <h1>Quem está assistindo?</h1>
+            <div class="profile-list">
+                <div class="profile-card" onclick="enterSite()">
+                    <div class="profile-img"></div>
+                    <div class="profile-name">Meu Amor</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <nav class="navbar">
+            <div class="logo">LoveFlix</div>
+            <button class="btn-back" onclick="goToProfiles()">Sair / Trocar Perfil</button>
+        </nav>
+
+        <section class="hero">
+            <div class="hero-content">
+                <h2 style="color: #aaa; letter-spacing: 3px; font-size: 1rem;">NOSSO TEMPO JUNTOS:</h2>
+                <div id="timer">00a 00d 00h 00m 00s</div>
+                <p style="color: #e50914; font-weight: bold;">Desde 15/11/2023 às 18:33</p>
+            </div>
+        </section>
+
+        <div class="row">
+            <h2 class="row-title">Meu Grande Tesouro</h2>
+            <div class="media-grid">
+                <div class="movie-card" onclick="openModal(this)" data-type="img" data-title="O trajeto ate aqui" data-desc="Certo dia.Eu entrei no rpg,no dia de meu aniversario. Estava no tedio e nao tinha intenção nenhuma de conhecer e me relacionar com alguem. Mais alguns dias se passaram e eu no rpg resolvir mandar msg pra uma garota q tinha q fazer a missão...Então começamos a conversa, foi virando rotina, virando importancia, virando sentimento, paixão, amor e muita coisa... mais ambos estavam com medo...">
+                    <img src="foto2.jpeg" alt="Foto 2">
+                </div>
+                 <div class="movie-card" onclick="openModal(this)" data-type="img" data-title="O que nos tornamos" data-desc="Entao depois de muito tempo de conversas se aproximando e se entregando sem nem perceber fomos se entregando, se apaixonando, se querendo.E eu ja sabia q te amava antes mesmo de tever, de te ouvir e tudo mais...">
+                    <img src="foto6.jpeg" alt="Foto 3">
+                </div>
+                <div class="movie-card" onclick="openModal(this)" data-type="img" data-title="Como eu te vejo" data-desc="Essa garota tem o sorriso mais lindo, os olhos mais perfeitos, a boca mais gostosa, o brilho da pele se compara a beleza de ser levado pelas valquirias para valhalla depois da morte, eu queria ter mais palavras para te explicar, mais a unica q me vem na mente e perfeição...">
+                    <img src="foto7.jpeg" alt="Foto 4">
+                </div>
+                <div class="movie-card" onclick="openModal(this)" data-type="img" data-title="O Pedido" data-desc="Eu te amei, eu te amo, e eu tambem te machuquei muito... e isso me doe demais, eu quero te fazer dois pedidos,o primeiro e porfavor me perdoa eu sei q errei e oq fiz foi atitude de muleque, e o segundo e Quer namorar comigo? de novo poruq sim, sei que ontem terminamosm, e ainda nao voltamos msm q voce diga q nao, entao pfvr,vou fazer da certo...">
+                    <img src="foto5.jpeg" alt="Foto 5">
+                </div>
+                </div>
+        </div>
+
+        <div class="row">
+            <h2 class="row-title">Todos os Tesouros</h2>
+            <div class="media-grid">
+                <div class="movie-card" onclick="openModal(this)" data-type="video" data-title="Uma Das Maravilhas do mundo" data-desc="Não tenhocomo decifrar esse olhar, e nao quero perdelo e nao quero outro olhar em meus filhos.">
+                    <video src="olhar1.mp4" muted></video>
+                </div>
+                <div class="movie-card" onclick="openModal(this)" data-type="video" data-title="Uma Das Maravilhas do mundo" data-desc="Não tenhocomo decifrar esse olhar, e nao quero perdelo e nao quero outro olhar em meus filhos.">
+                    <video src="olhar3.mp4" muted></video>
+                </div>
+                <div class="movie-card" onclick="openModal(this)" data-type="video" data-title="Uma Das Maravilhas do mundo" data-desc="Não tenhocomo decifrar esse olhar, e nao quero perdelo e nao quero outro olhar em meus filhos.">
+                    <video src="olhar5.mp4" muted></video>
+                </div>
+                <div class="movie-card" onclick="openModal(this)" data-type="video" data-title="A Mulher da minha vida" data-desc="Amor eu nao quero te perder, eu nao quero acabar com a gente e nao quero q voce tenha um fim, eu te amo, eu errei,e eu mereço isso tudo.Mais quero mudar e fazer certo e quero poder la futuro olharmos pra tras sem medo e eu poder falar. Obrigado por confiar e lutar pela gente.">
+                    <video src="perfeição.mp4" muted></video>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="infoModal" class="modal" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div id="modalMedia" class="modal-media-container"></div>
+            <div class="modal-body">
+                <h2 id="modalTitle" class="modal-title"></h2>
+                <p id="modalDesc" class="modal-desc"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval;
+
+        function enterSite() {
+            document.getElementById('profile-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            document.getElementById('spotify-player').style.display = 'block';
+            startTimer();
+        }
+
+        function goToProfiles() {
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('profile-screen').style.display = 'flex';
+            document.getElementById('spotify-player').style.display = 'none';
+            clearInterval(timerInterval);
+        }
+
+        function startTimer() {
+            const startDate = new Date(2023, 10, 15, 18, 33, 0); 
+            timerInterval = setInterval(() => {
+                const now = new Date();
+                const diff = now - startDate;
+                const years = Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+                const days = Math.floor((diff % (1000 * 60 * 60 * 24 * 365.25)) / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                document.getElementById('timer').innerHTML = `${years}a ${days}d ${hours}h ${minutes}m ${seconds}s`;
+            }, 1000);
+        }
+
+        function openModal(element) {
+            const type = element.getAttribute('data-type');
+            const title = element.getAttribute('data-title');
+            const desc = element.getAttribute('data-desc');
+            const mediaContainer = document.getElementById('modalMedia');
+            mediaContainer.innerHTML = '';
+            if (type === 'img') {
+                const src = element.querySelector('img').src;
+                mediaContainer.innerHTML = `<img src="${src}">`;
+            } else {
+                const src = element.querySelector('video').src;
+                mediaContainer.innerHTML = `<video src="${src}" controls autoplay></video>`;
+            }
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            document.getElementById('infoModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('infoModal').style.display = 'none';
+            document.getElementById('modalMedia').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
